@@ -1,0 +1,340 @@
+/* VirusTotal URL Guard - Badge Styles */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+.vt-guard-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px 2px 6px;
+  border-radius: 3px;
+  margin-left: 8px;
+  vertical-align: middle;
+  letter-spacing: 0.03em;
+  cursor: default;
+  transition: opacity 0.2s;
+  position: relative;
+  top: -1px;
+  white-space: nowrap;
+  text-decoration: none !important;
+  user-select: none;
+}
+
+.vt-guard-badge:hover {
+  opacity: 0.85;
+}
+
+.vt-icon {
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* ── Dangerous ── */
+.vt-badge-danger {
+  background: #ff1a1a;
+  color: #ffffff;
+  border: 1px solid #cc0000;
+  box-shadow: 0 0 6px rgba(255, 0, 0, 0.35);
+  animation: vt-pulse-danger 2s infinite;
+}
+
+@keyframes vt-pulse-danger {
+  0%, 100% { box-shadow: 0 0 6px rgba(255, 0, 0, 0.35); }
+  50%       { box-shadow: 0 0 12px rgba(255, 0, 0, 0.6); }
+}
+
+/* ── Suspicious ── */
+.vt-badge-warn {
+  background: #ff8c00;
+  color: #ffffff;
+  border: 1px solid #cc6600;
+  box-shadow: 0 0 5px rgba(255, 140, 0, 0.3);
+}
+
+/* ── Safe ── */
+.vt-badge-safe {
+  background: #e6fff0;
+  color: #1a7a3a;
+  border: 1px solid #5cb87a;
+}
+
+/* ── Unknown / Pending ── */
+.vt-badge-unknown {
+  background: #f0f0f0;
+  color: #666666;
+  border: 1px solid #cccccc;
+}
+
+/* ── Loading ── */
+.vt-badge-loading {
+  background: #f0f4ff;
+  color: #4a6fa5;
+  border: 1px solid #b0c4de;
+}
+
+/* Spinning animation for loading icon */
+@keyframes vt-spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.vt-spin {
+  display: inline-block;
+  animation: vt-spin 1.2s linear infinite;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .vt-badge-safe {
+    background: #0d3320;
+    color: #4ade80;
+    border-color: #2d6a4a;
+  }
+  .vt-badge-unknown {
+    background: #2a2a2a;
+    color: #aaaaaa;
+    border-color: #444444;
+  }
+  .vt-badge-loading {
+    background: #1a2030;
+    color: #7ca0d4;
+    border-color: #3a5070;
+  }
+}
+
+/* ══════════════════════════════════════════
+   Ad Guard Styles
+══════════════════════════════════════════ */
+
+/* ── Toast Notification ── */
+#vt-ad-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2147483647;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  max-width: 400px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.vt-ad-toast-scanning { background: #1e293b; color: #7dd3fc; border: 1px solid #334155; }
+.vt-ad-toast-danger   { background: #2d0a0a; color: #ff6b6b; border: 1px solid #7f1d1d; }
+.vt-ad-toast-warn     { background: #2a1f0a; color: #fbbf24; border: 1px solid #78350f; }
+.vt-ad-toast-safe     { background: #0a2d1a; color: #4ade80; border: 1px solid #14532d; }
+.vt-ad-toast-info     { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+
+/* ── Blocked Ad Ribbon ── */
+.vt-ad-blocked-ribbon {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  background: #ff1a1a;
+  color: #fff;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-align: center;
+  padding: 3px 8px;
+  z-index: 9999;
+  pointer-events: none;
+  animation: vt-ribbon-pulse 2s ease-in-out infinite;
+}
+
+@keyframes vt-ribbon-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* ── Iframe Shield ── */
+.vt-iframe-shield {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 9998;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+/* ── Block Modal ── */
+#vt-block-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+#vt-block-modal.vt-modal-visible { opacity: 1; }
+
+.vt-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(4px);
+}
+
+.vt-modal-box {
+  position: relative;
+  background: #0f0a0a;
+  border: 1px solid rgba(255,33,33,0.35);
+  border-radius: 16px;
+  padding: 32px 36px;
+  max-width: 500px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 0 60px rgba(255,0,0,0.15), 0 24px 48px rgba(0,0,0,0.5);
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  animation: vt-modal-in 0.25s ease;
+}
+
+@keyframes vt-modal-in {
+  from { transform: scale(0.9) translateY(20px); }
+  to   { transform: scale(1) translateY(0); }
+}
+
+.vt-modal-icon {
+  font-size: 52px;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 0 20px rgba(255,33,33,0.6));
+}
+
+.vt-modal-badge {
+  display: inline-block;
+  background: rgba(255,33,33,0.15);
+  border: 1px solid rgba(255,33,33,0.4);
+  color: #ff5555;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  padding: 4px 14px;
+  border-radius: 100px;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+}
+
+.vt-modal-title {
+  color: #f1f5f9;
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  line-height: 1.25;
+}
+
+.vt-modal-desc {
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.vt-modal-desc strong { color: #ff6b6b; }
+
+.vt-modal-url {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: #ff5555;
+  word-break: break-all;
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.vt-modal-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.vt-mstat {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 8px;
+  padding: 10px 6px;
+  text-align: center;
+}
+
+.vt-mstat span {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: #e2e8f0;
+  line-height: 1;
+}
+
+.vt-mstat small {
+  display: block;
+  font-size: 9px;
+  color: #64748b;
+  margin-top: 3px;
+  letter-spacing: 0.05em;
+}
+
+.vt-mstat-danger { border-color: rgba(255,33,33,0.3); }
+.vt-mstat-danger span { color: #ff5555; }
+.vt-mstat-warn span { color: #fbbf24; }
+.vt-mstat-safe span { color: #4ade80; }
+
+.vt-modal-btns {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.vt-modal-back {
+  flex: 1;
+  padding: 12px;
+  background: linear-gradient(135deg, #1e3a5f, #2563eb);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.vt-modal-back:hover { opacity: 0.9; transform: translateY(-1px); }
+
+.vt-modal-proceed {
+  flex: 1;
+  padding: 12px;
+  background: transparent;
+  color: #64748b;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.vt-modal-proceed:hover { color: #94a3b8; border-color: rgba(255,255,255,0.2); }
+
+.vt-modal-footer {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  color: #334155;
+  letter-spacing: 0.08em;
+}

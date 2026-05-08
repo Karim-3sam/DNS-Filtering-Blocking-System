@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VirusTotal Guard</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --border: #1f2d45;
+    --accent: #00d4ff;
+    --danger: #ff3b3b;
+    --warn: #ff9500;
+    --safe: #00e676;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Space Grotesk', sans-serif;
+  }
+
+  body {
+    width: 340px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #0d1b35 0%, #0a1628 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+  }
+
+  .logo-ring {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #0066ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 0 12px rgba(0, 212, 255, 0.3);
+  }
+
+  .header-text h1 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  .header-text p {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--safe);
+    box-shadow: 0 0 6px var(--safe);
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    animation: pulse-dot 2.5s ease-in-out infinite;
+  }
+
+  .status-dot.off { background: var(--muted); box-shadow: none; animation: none; }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* ── Body ── */
+  .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+
+  /* ── API Key Section ── */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .api-input-row {
+    display: flex;
+    gap: 6px;
+  }
+
+  input[type="password"], input[type="text"] {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); }
+
+  .btn {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: none;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .btn-primary:hover { background: #00b8d9; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+
+  .btn-check {
+    background: linear-gradient(135deg, #0055cc, #0099ff);
+    color: #fff;
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .btn-check:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  /* ── URL Check Section ── */
+  .url-input-wrapper {
+    position: relative;
+  }
+
+  .url-input-wrapper input {
+    width: 100%;
+    font-size: 11px;
+    padding-right: 30px;
+  }
+
+  .clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 2px;
+  }
+
+  /* ── Result Card ── */
+  .result-card {
+    border-radius: 8px;
+    padding: 12px 14px;
+    border: 1px solid;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    animation: slideIn 0.2s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-card.visible { display: flex; }
+
+  .result-card.danger {
+    background: rgba(255, 59, 59, 0.08);
+    border-color: rgba(255, 59, 59, 0.4);
+  }
+
+  .result-card.warning {
+    background: rgba(255, 149, 0, 0.08);
+    border-color: rgba(255, 149, 0, 0.4);
+  }
+
+  .result-card.safe {
+    background: rgba(0, 230, 118, 0.06);
+    border-color: rgba(0, 230, 118, 0.3);
+  }
+
+  .result-card.info {
+    background: rgba(100, 116, 139, 0.1);
+    border-color: var(--border);
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .result-title {
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .result-card.danger .result-title { color: var(--danger); }
+  .result-card.warning .result-title { color: var(--warn); }
+  .result-card.safe .result-title { color: var(--safe); }
+
+  .result-url {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    word-break: break-all;
+    line-height: 1.4;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .stat-box {
+    background: rgba(255,255,255,0.04);
+    border-radius: 5px;
+    padding: 5px 4px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .stat-num {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .stat-box.danger-stat .stat-num { color: var(--danger); }
+  .stat-box.warn-stat .stat-num { color: var(--warn); }
+  .stat-box.safe-stat .stat-num { color: var(--safe); }
+  .stat-box.muted-stat .stat-num { color: var(--muted); }
+
+  .stat-label {
+    font-size: 8.5px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-family: var(--mono);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Loading ── */
+  .loading-bar {
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    border-radius: 2px;
+    animation: loading-sweep 1.2s ease-in-out infinite;
+    display: none;
+  }
+
+  .loading-bar.active { display: block; }
+
+  @keyframes loading-sweep {
+    0%   { transform: scaleX(0); transform-origin: left; }
+    50%  { transform: scaleX(1); transform-origin: left; }
+    51%  { transform: scaleX(1); transform-origin: right; }
+    100% { transform: scaleX(0); transform-origin: right; }
+  }
+
+  /* ── Divider ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Footer ── */
+  .footer {
+    padding: 8px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-link {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+  }
+
+  .footer-link:hover { color: var(--accent); }
+
+  .api-status {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.05em;
+  }
+
+  .api-status.ok { color: var(--safe); }
+  .api-status.no-key { color: var(--danger); }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 44px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: #1e293b;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    opacity: 0;
+    transition: all 0.2s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-ring">🛡</div>
+  <div class="header-text">
+    <h1>VirusTotal Guard</h1>
+    <p>URL Threat Scanner</p>
+  </div>
+  <div class="status-dot" id="statusDot"></div>
+</div>
+
+<div class="body">
+
+  <!-- API Key -->
+  <div>
+    <div class="section-label">VirusTotal API Key</div>
+    <div class="api-input-row">
+      <input type="password" id="apiKeyInput" placeholder="Enter your VT API key..." autocomplete="off">
+      <button class="btn btn-primary" id="saveKeyBtn">Save</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Manual URL Check -->
+  <div>
+    <div class="section-label">Check a URL</div>
+    <div class="url-input-wrapper">
+      <input type="text" id="urlInput" placeholder="https://example.com" autocomplete="off">
+      <button class="clear-btn" id="clearBtn">×</button>
+    </div>
+    <button class="btn btn-check" id="checkBtn">🔍 Scan URL</button>
+  </div>
+
+  <!-- Loading Bar -->
+  <div class="loading-bar" id="loadingBar"></div>
+
+  <!-- Result Card -->
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <span class="result-icon" id="resultIcon"></span>
+      <span class="result-title" id="resultTitle"></span>
+    </div>
+    <div class="result-url" id="resultUrl"></div>
+    <div class="stats-row" id="statsRow"></div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <a class="footer-link" href="https://www.virustotal.com/gui/home/url" target="_blank">↗ VT Website</a>
+  <span class="api-status no-key" id="apiStatus">No API Key</span>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="popup.js"></script>
+</body>
+</html>

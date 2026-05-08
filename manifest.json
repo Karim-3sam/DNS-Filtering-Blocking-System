@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "VirusTotal URL Guard",
+  "version": "2.0.0",
+  "description": "Auto-scans search results & neutralizes dangerous ads using VirusTotal",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "tabs",
+    "webNavigation",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://www.virustotal.com/*",
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.google.com/*",
+        "https://www.google.com.eg/*",
+        "https://www.bing.com/*",
+        "https://search.yahoo.com/*",
+        "https://duckduckgo.com/*",
+        "https://yandex.com/*",
+        "https://yandex.ru/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["ad_guard.js"],
+      "run_at": "document_idle",
+      "exclude_matches": [
+        "https://www.virustotal.com/*"
+      ]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
